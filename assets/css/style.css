@@ -1,6 +1,5 @@
 /* Mini-libreria — Settimana VII Giorno I */
 
-
 * { box-sizing: border-box; }
 
 body {
@@ -83,6 +82,37 @@ body {
   margin-top: 28px;
 }
 
+.lista-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.btn-svuota {
+  background: transparent;
+  color: #dc3545;
+  border: 1px solid #dc3545;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.btn-svuota:hover {
+  background: #dc3545;
+  color: white;
+}
+
+.info-storage {
+  font-style: italic;
+  color: #777;
+  font-size: 0.85rem;
+  margin-top: 0;
+  margin-bottom: 15px;
+}
+
 .lista-libri {
   list-style: none;
   padding: 0;
@@ -130,6 +160,11 @@ body {
   vertical-align: middle;
 }
 
+.lista-libri .azioni {
+  display: flex;
+  gap: 8px; 
+}
+
 .lista-libri .azioni button {
   background: none;
   border: 1px solid #ccc;
@@ -140,6 +175,12 @@ body {
 }
 
 .lista-libri .azioni button:hover {
-  background: hsl(140, 50%, 95%);
-  border-color: hsl(140, 50%, 35%);
+  background: hsl(220, 50%, 95%);
+  border-color: hsl(220, 50%, 25%);
+}
+
+.lista-libri .azioni button[data-azione="rimuovi"]:hover {
+  background: hsl(0, 70%, 95%);
+  border-color: #dc3545;
+  color: #dc3545;
 }

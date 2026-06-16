@@ -1,6 +1,5 @@
 // Mini-libreria — Settimana VII Giorno I — Versione completa
 
-
 // === Classi ===
 
 class Libro {
@@ -34,15 +33,57 @@ class LibroDigitale extends Libro {
   }
 }
 
+// Definizione della key
+
+const STORAGE_KEY = "libri";
+
+
+// === Funzioni di Persistenza dati ===
+
+// Salva l'array convertito in JSON 
+
+function salvaLibri() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(libri));
+}
+
+// Carica i libri e ricostruisce
+
+function caricaLibri() {
+  const datiRaw = localStorage.getItem(STORAGE_KEY);
+  if (!datiRaw) return [];
+  const oggettiFormattati = JSON.parse(datiRaw).map(d => {
+    let istanzaLibro;
+    if (d.dimensioneMb !== undefined) {
+      istanzaLibro = new LibroDigitale(d.titolo, d.autore, d.anno, d.dimensioneMb);
+    } else {
+      istanzaLibro = new Libro(d.titolo, d.autore, d.anno);
+    }
+    
+    istanzaLibro.id = d.id;
+    istanzaLibro.letto = d.letto;
+    
+    return istanzaLibro;
+  });
+
+  if (oggettiFormattati.length > 0) {
+    Libro.contatore = Math.max(...oggettiFormattati.map(l => l.id));
+  }
+
+  return oggettiFormattati;
+}
+
 
 // === Stato ===
 
-const libri = [];
+// Cambiato da const a let
+
+let libri = caricaLibri();
 
 
 // === Render ===
 
 function renderLibri() {
+ 
   const html = libri.map(l => `
     <li class="${l.letto ? 'letto' : ''}" data-id="${l.id}">
       <div class="info">
@@ -51,7 +92,11 @@ function renderLibri() {
         <div class="meta">${l.autore} — ${l.anno}</div>
       </div>
       <div class="azioni">
-        ${l.letto ? '✓ letto' : '<button data-azione="leggi">Segna come letto</button>'}
+        ${l.letto 
+          ? `<span>✓ letto</span>` 
+          : `<button data-azione="leggi">Segna come letto</button>`
+        }
+        <button data-azione="rimuovi">Rimuovi</button>
       </div>
     </li>
   `).join("");
@@ -63,7 +108,8 @@ function renderLibri() {
 
 // === Eventi ===
 
-// Mostra/nasconde il campo "dimensione" in base al formato selezionato
+// Mostra/nasconde il campo "dimensione"
+
 document.getElementById("formato").addEventListener("change", (e) => {
   const campo = document.getElementById("campo-dimensione");
   if (e.target.value === "digitale") {
@@ -73,7 +119,8 @@ document.getElementById("formato").addEventListener("change", (e) => {
   }
 });
 
-// Submit del form: crea l'istanza giusta e la aggiunge all'array
+// Submit del form
+
 document.getElementById("aggiungi-libro").addEventListener("submit", (e) => {
   e.preventDefault();
 
@@ -91,25 +138,50 @@ document.getElementById("aggiungi-libro").addEventListener("submit", (e) => {
   }
 
   libri.push(nuovo);
+  
+  // Archiviazione sincrona nel local storage
+
+  salvaLibri();
+  
   renderLibri();
   e.target.reset();
   document.getElementById("campo-dimensione").setAttribute("hidden", "");
 });
 
-// Event delegation: click su "Segna come letto" su una qualsiasi card
+// Gestione unificata degli eventi sul contenitore
+
 document.getElementById("lista-libri").addEventListener("click", (e) => {
-  const bottone = e.target.closest("[data-azione='leggi']");
+  
+  const bottone = e.target.closest("[data-azione]");
   if (!bottone) return;
 
   const card = bottone.closest("li");
   const id = parseInt(card.dataset.id);
+  const azione = bottone.dataset.azione; 
 
-  const libro = libri.find(l => l.id === id);
-  if (libro) libro.segnaComeLetto();
+  if (azione === "leggi") {
+    const libro = libri.find(l => l.id === id);
+    if (libro) libro.segnaComeLetto();
+  } 
+  else if (azione === "rimuovi") {
+    libri = libri.filter(l => l.id !== id);
+  }
 
+  // Sincronizziamo lo stato aggiornato nel browser
+
+  salvaLibri();
+  renderLibri();
+});
+
+// Event listener sul bottone (svuota)
+
+document.getElementById("svuota-tutto").addEventListener("click", () => {
+  libri = []; 
+  localStorage.removeItem(STORAGE_KEY); 
   renderLibri();
 });
 
 
-// === Render iniziale (lista vuota) ===
+// === Render iniziale ===
+
 renderLibri();
